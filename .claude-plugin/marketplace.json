@@ -44,7 +44,7 @@
     },
     {
       "name": "mobile-ui",
-      "description": "Android and Compose UI work: recording and verifying screenshot baselines without the silent no-op that reports PASSED while comparing nothing, building a Compose component from a Figma node bound to design tokens, and verifying a change on a running device without reading a stale frame.",
+      "description": "Android and Compose UI work: recording and verifying screenshot baselines without the silent no-op that reports PASSED while comparing nothing, building a Compose component from a Figma node bound to design tokens, verifying a change on a running device without reading a stale frame, and running a debug build across device profiles on the apksim simulator without mistaking that for a release check.",
       "author": {
         "name": "Damien Dagnet"
       },
