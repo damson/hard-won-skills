@@ -77,11 +77,13 @@ original, and wrong. Every stack trace it decodes is plausible.
    `uploaded` state both survive a truncated or swapped upload:
 
    ```bash
-   gh release upload "<tag>" "<binary>" "<symbol map>" --clobber
-   gh release download "<tag>" -D "<tmp>" --clobber
+   gh release view "<tag>" --json assets --jq '.assets[].name'   # a name already there: STOP
+   gh release upload "<tag>" "<binary>" "<symbol map>"           # no --clobber: an existing name fails
+   tmp=$(mktemp -d)
+   gh release download "<tag>" -D "$tmp"
    # compare, do not eyeball
    sha256() { if command -v sha256sum >/dev/null; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }
-   sha256 "<tmp>/<file>" "<local>/<file>" | awk '{print $(1)}' | uniq -c
+   sha256 "$tmp/<file>" "<local>/<file>" | awk '{print $(1)}' | uniq -c
    ```
 
    A count of `2` on one line is the pass. Two lines is a mismatch, whatever the
@@ -138,6 +140,15 @@ original, and wrong. Every stack trace it decodes is plausible.
 - **A rebuilt symbol map would be presented as the shipped one.** Label it, or
   do not attach it. An unlabelled reproduction is worse than an absent file,
   because the absent file sends the reader to the authoritative source.
+- **The artifact's own version string does not match the release.** It is a
+  build of something else; attaching it labels the wrong code with this tag.
+- **An asset of the same name is already on the release.** Replacing it may
+  overwrite the one authoritative copy. Find out what it is first; never reach
+  for `--clobber` to make the upload go through.
+- **The obfuscation the symbol map undoes is a security control**, or the
+  repository could later become readable by people the map should not reach.
+  Keep the map in the distribution channel's own store and attach the binary
+  alone.
 - **A copy out of the build tree failed or differs from its source.** Remove
   nothing until both durable copies compare equal.
 - **The artifacts cannot be located and the tree that built them is gone.** Say

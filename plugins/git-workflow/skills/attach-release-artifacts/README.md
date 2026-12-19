@@ -53,7 +53,7 @@ The skill reads the body first and appends to it.
 The worktree that built this is still here, so these are the shipped files
 rather than a rebuild. Copied both out before touching it.
 Uploaded 2 assets. Downloaded them back: sha256 matches on both.
-The binary reports version 1.1.0 and is signed by certificate 60f12bb7...
+The binary reports version 1.1.0 and is signed by certificate ab12cd34...
 Appended an Attachments section; the original 20 lines diff clean and both
 assets survived the edit.
 
