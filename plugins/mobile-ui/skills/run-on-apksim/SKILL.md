@@ -65,18 +65,19 @@ such as a consent answer, only shows without it.
 
 Start each in the background with its own `--instance`. apksim does not always run them all
 at once: five batches of four profiles ran between two and four together, with and without
-`--fresh`, and a held launch started only when another run ended, so four 45-second runs took
-46 to 139 seconds. Allow up to profiles times timeout, and wait for each control socket
-before touching it:
+`--fresh`, and a held launch started within seconds of another run ending, so four 45-second
+runs took 46 to 139 seconds. Allow a little over profiles times timeout, and wait for each
+control socket before touching it:
 
 ```bash
 ANDROID_CLI_APKSIM=1 android apksim -- ctl myapp-tablet ping
 ```
 
 `pong` means it is up. A launch still waiting its turn has nothing listening yet, so a missing
-`pong` alone is not a verdict: keep waiting within that bound. Its launch log saying
-`served by another process` is the case that is not a wait: another process already holds
-that instance name, so use a fresh one.
+`pong` alone is not a verdict. A launch whose background job has already exited is over:
+read its exit code as in step 3. Its launch log saying `served by another process` means
+another process already holds that instance name, so use a fresh one. Anything else past
+the bound is a launch that never started: report it with its log, and stop it as in step 7.
 
 ### 5. Look before claiming
 
@@ -132,7 +133,7 @@ exercise.
   integrity, sign-in. Use an emulator image with Play Services.
 - **A React Native app.** It dies in `Application.onCreate`, before any frame, with
   `SoLoaderDSONotFoundError: couldn't find DSO to load: libdl.so`: pack 1.1.17205650 ships
-  `libdl` only as a `.dylib`. Measured once, on a release APK (React Native 0.86.3, SoLoader
+  `libdl` only as a `.dylib`. Measured on one app, on a release APK (React Native 0.86.3, SoLoader
   0.12.1); a debug build was not run, but it loads through the same SoLoader against the
   same pack. Forcing `com.facebook.soloader.enabled=false` into the merged manifest did not
   change the crash. Use an emulator, and retry apksim after a pack update.
