@@ -61,18 +61,33 @@ frame) is the missing Play Services, not the change (step 6). Add `--fresh` to s
 empty app data (it wipes that instance's app data only). A crash that needs saved state,
 such as a consent answer, only shows without it.
 
-### 4. Several profiles: three or four at a time
+### 4. Several profiles: start them together, expect a queue
 
-Start each in the background with its own `--instance`, then wait for each control socket
-before touching it:
+Start each in the background with its own `--instance`. apksim does not always run them all
+at once: five batches of four profiles ran between two and four together, with and without
+`--fresh`, and a held launch started within seconds of another run ending, so four 45-second
+runs took 46 to 139 seconds, each run lasting about a second past its timeout. Allow
+profiles times (timeout plus five seconds), 200 seconds for four at 45, keep each exit code,
+and wait for each control socket before touching it:
 
 ```bash
-ANDROID_CLI_APKSIM=1 android apksim -- ctl myapp-tablet ping
+rm -f tablet.exit   # a previous run's code must not read as this one's
+( ANDROID_CLI_APKSIM=1 android apksim -- app-debug.apk --headless --timeout 45 \
+    --instance myapp-tablet --profile tablet > tablet.log 2>&1; echo $? > tablet.exit ) &
+bound=$(( 4 * (45 + 5) ))   # profiles times (timeout plus five), for four at 45
+for _ in $(seq 1 "$bound"); do
+  ANDROID_CLI_APKSIM=1 android apksim -- ctl myapp-tablet ping 2>/dev/null | grep -q pong && break
+  [ -f tablet.exit ] && break
+  sleep 1
+done
 ```
 
-`pong` means it is up. "nothing is listening" while the run is alive means another process
-already holds that instance name, and the launch log says `served by another process`: use a
-fresh name. Seven profiles at once ran four times slower than three.
+`pong` means it is up. A launch still waiting its turn has nothing listening yet, so a missing
+`pong` alone is not a verdict. A launch with an exit file is over: read
+the code in it as in step 3. Its launch log saying `served by another process` means
+another process already holds that instance name, so use a fresh one. Anything else past
+that bound is a launch that never started: report it with its log, and stop it as in step 7,
+by the instance name you gave it.
 
 ### 5. Look before claiming
 
@@ -126,6 +141,12 @@ exercise.
 - **Performance, frame timing, R8 or minification.** Nothing measured here carries over.
 - **The feature under test needs Google services**: maps, fused location, billing,
   integrity, sign-in. Use an emulator image with Play Services.
+- **A React Native app.** It dies in `Application.onCreate`, before any frame, with
+  `SoLoaderDSONotFoundError: couldn't find DSO to load: libdl.so`: pack 1.1.17205650 ships
+  `libdl` only as a `.dylib`. Measured on one app, on a release APK (React Native 0.86.3, SoLoader
+  0.12.1); a debug build was not run, but it loads through the same SoLoader against the
+  same pack. Forcing `com.facebook.soloader.enabled=false` into the merged manifest did not
+  change the crash. Use an emulator, and retry apksim after a pack update.
 - **The crash persists with the SDK skipped.** Stop guessing at the simulator and reproduce
   it on an emulator before changing the app.
 - **An orientation or large-screen behaviour** decided by the platform version. A tablet
