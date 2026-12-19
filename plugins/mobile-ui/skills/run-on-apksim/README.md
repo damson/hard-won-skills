@@ -42,3 +42,7 @@ phone exit=124
 `124` is alive at the timeout. Before the seam, the same run on an instance holding a
 saved consent answer exited `1` in two runs of three, with `signal 11` on the `AdWorker`
 thread in `last_crash.txt`.
+
+The launch queue and the React Native crash are measured in a
+[public set of run logs](https://gist.github.com/damson/5a127c8558c99f670e2bd69be8dbd0eb),
+with the script that produced them.
