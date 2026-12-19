@@ -63,19 +63,20 @@ such as a consent answer, only shows without it.
 
 ### 4. Several profiles: start them together, expect a queue
 
-Start each in the background with its own `--instance`. apksim decides how many engines run
-at once and holds the rest until one exits: five batches of four profiles ran 4, 2, 2, 3 and
-2 at a time, with and without `--fresh`, so four 45-second runs took 46 to 139 seconds. Plan
-the wall time as profiles times timeout, and wait for each control socket before touching
-it:
+Start each in the background with its own `--instance`. apksim does not always run them all
+at once: five batches of four profiles ran between two and four together, with and without
+`--fresh`, and a held launch started only when another run ended, so four 45-second runs took
+46 to 139 seconds. Allow up to profiles times timeout, and wait for each control socket
+before touching it:
 
 ```bash
 ANDROID_CLI_APKSIM=1 android apksim -- ctl myapp-tablet ping
 ```
 
-`pong` means it is up. A queued launch has not answered yet either, so read its launch log
-before deciding why: an empty log is the queue, so wait; `served by another process` means
-another process already holds that instance name, so use a fresh one.
+`pong` means it is up. A launch still waiting its turn has nothing listening yet, so a missing
+`pong` alone is not a verdict: keep waiting within that bound. Its launch log saying
+`served by another process` is the case that is not a wait: another process already holds
+that instance name, so use a fresh one.
 
 ### 5. Look before claiming
 
@@ -130,10 +131,11 @@ exercise.
 - **The feature under test needs Google services**: maps, fused location, billing,
   integrity, sign-in. Use an emulator image with Play Services.
 - **A React Native app.** It dies in `Application.onCreate`, before any frame, with
-  `SoLoaderDSONotFoundError: couldn't find DSO to load: libdl.so`: the pack ships `libdl`
-  only as a `.dylib`. Measured on a release APK (React Native 0.86.3, SoLoader 0.12.1); the
-  missing file is in the pack, not the build, so expect the same of a debug one. Forcing
-  `com.facebook.soloader.enabled=false` into the manifest changes nothing. Use an emulator.
+  `SoLoaderDSONotFoundError: couldn't find DSO to load: libdl.so`: pack 1.1.17205650 ships
+  `libdl` only as a `.dylib`. Measured once, on a release APK (React Native 0.86.3, SoLoader
+  0.12.1); a debug build was not run, but it loads through the same SoLoader against the
+  same pack. Forcing `com.facebook.soloader.enabled=false` into the merged manifest did not
+  change the crash. Use an emulator, and retry apksim after a pack update.
 - **The crash persists with the SDK skipped.** Stop guessing at the simulator and reproduce
   it on an emulator before changing the app.
 - **An orientation or large-screen behaviour** decided by the platform version. A tablet

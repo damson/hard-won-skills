@@ -45,4 +45,4 @@ thread in `last_crash.txt`.
 
 The launch queue and the React Native crash are measured in a
 [public set of run logs](https://gist.github.com/damson/5a127c8558c99f670e2bd69be8dbd0eb),
-with the script that produced them.
+and a script for repeating the batches.
