@@ -71,9 +71,15 @@ profiles times (timeout plus five seconds), 200 seconds for four at 45, keep eac
 and wait for each control socket before touching it:
 
 ```bash
+rm -f tablet.exit   # a previous run's code must not read as this one's
 ( ANDROID_CLI_APKSIM=1 android apksim -- app-debug.apk --headless --timeout 45 \
     --instance myapp-tablet --profile tablet > tablet.log 2>&1; echo $? > tablet.exit ) &
-ANDROID_CLI_APKSIM=1 android apksim -- ctl myapp-tablet ping
+bound=$(( 4 * (45 + 5) ))   # profiles times (timeout plus five), for four at 45
+for _ in $(seq 1 "$bound"); do
+  ANDROID_CLI_APKSIM=1 android apksim -- ctl myapp-tablet ping 2>/dev/null | grep -q pong && break
+  [ -f tablet.exit ] && break
+  sleep 1
+done
 ```
 
 `pong` means it is up. A launch still waiting its turn has nothing listening yet, so a missing
