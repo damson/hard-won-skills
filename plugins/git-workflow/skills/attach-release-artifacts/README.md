@@ -63,8 +63,10 @@ so this release asset is now the only copy of it.
 
 ## What it will not do
 
-It will not attach a rebuilt symbol map without labelling it, will not report an
-upload verified when only the sizes matched, and will not decide whether a
+It will not attach a rebuilt symbol map without labelling it, will not attach a
+map at all where the obfuscation it undoes is a security control, will not
+overwrite an asset already on the release, will not report an upload verified
+when only the sizes matched, and will not decide whether a
 binary carrying a credential or an internal endpoint should be published, which
 belongs to whoever owns the release.
 

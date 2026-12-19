@@ -74,10 +74,14 @@ original, and wrong. Every stack trace it decodes is plausible.
    no authoritative map exists, and attach no rebuild as the map.
 
 4. **Upload, then prove the round trip by hash.** A byte count and an
-   `uploaded` state both survive a truncated or swapped upload:
+   `uploaded` state both survive a truncated or swapped upload. List what the
+   release already holds first, and stop before uploading if either name is
+   there. Leave the map out of the upload where the STOP below on a security
+   control applies. Run the block as one script, since it defines `tmp` and a
+   helper the last line uses:
 
    ```bash
-   gh release view "<tag>" --json assets --jq '.assets[].name'   # a name already there: STOP
+   gh release view "<tag>" --json assets --jq '.assets[].name'
    gh release upload "<tag>" "<binary>" "<symbol map>"           # no --clobber: an existing name fails
    tmp=$(mktemp -d)
    gh release download "<tag>" -D "$tmp"
@@ -86,8 +90,8 @@ original, and wrong. Every stack trace it decodes is plausible.
    sha256 "$tmp/<file>" "<local>/<file>" | awk '{print $(1)}' | uniq -c
    ```
 
-   A count of `2` on one line is the pass. Two lines is a mismatch, whatever the
-   sizes said.
+   Repeat the last line for each uploaded file. A count of `2` on one line is
+   the pass. Two lines is a mismatch, whatever the sizes said.
 
 5. **Amend the notes by reading them first, never by writing over them.**
    `--notes-file` replaces the whole body, so a note about the attachments
@@ -116,8 +120,9 @@ original, and wrong. Every stack trace it decodes is plausible.
    fingerprint rather than by the certificate's subject name**, and, for a
    rebuild, that it is one.
 
-6. **Say whether this page is the only copy.** Where the pipeline excludes the
-   symbol-map upload, the release asset now *is* the archive, and a reader who
+6. **Say whether this page is the only copy.** Where the map was attached and
+   the pipeline excludes the symbol-map upload, the release asset now *is* the
+   archive, and a reader who
    deletes it has no second source. One sentence in the notes, and the same
    sentence to whoever owns the release, because they are the one who might tidy
    it away.
