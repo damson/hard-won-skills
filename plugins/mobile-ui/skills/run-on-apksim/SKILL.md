@@ -66,18 +66,22 @@ such as a consent answer, only shows without it.
 Start each in the background with its own `--instance`. apksim does not always run them all
 at once: five batches of four profiles ran between two and four together, with and without
 `--fresh`, and a held launch started within seconds of another run ending, so four 45-second
-runs took 46 to 139 seconds. Allow a little over profiles times timeout, and wait for each
-control socket before touching it:
+runs took 46 to 139 seconds, each run lasting about a second past its timeout. Allow
+profiles times (timeout plus five seconds), 200 seconds for four at 45, keep each exit code,
+and wait for each control socket before touching it:
 
 ```bash
+( ANDROID_CLI_APKSIM=1 android apksim -- app-debug.apk --headless --timeout 45 \
+    --instance myapp-tablet --profile tablet > tablet.log 2>&1; echo $? > tablet.exit ) &
 ANDROID_CLI_APKSIM=1 android apksim -- ctl myapp-tablet ping
 ```
 
 `pong` means it is up. A launch still waiting its turn has nothing listening yet, so a missing
-`pong` alone is not a verdict. A launch whose background job has already exited is over:
-read its exit code as in step 3. Its launch log saying `served by another process` means
+`pong` alone is not a verdict. A launch with an exit file is over: read
+the code in it as in step 3. Its launch log saying `served by another process` means
 another process already holds that instance name, so use a fresh one. Anything else past
-the bound is a launch that never started: report it with its log, and stop it as in step 7.
+that bound is a launch that never started: report it with its log, and stop it as in step 7,
+by the instance name you gave it.
 
 ### 5. Look before claiming
 
