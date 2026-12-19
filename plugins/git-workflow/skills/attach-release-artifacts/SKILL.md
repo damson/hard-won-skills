@@ -32,8 +32,8 @@ original, and wrong. Every stack trace it decodes is plausible.
 
    ```bash
    # the binary's own metadata, not the directory it sits in
-   aapt2 dump badging <artifact> | head -1        # Android
-   unzip -p <artifact> META-INF/MANIFEST.MF       # a JVM jar
+   aapt2 dump badging "<artifact>" | head -1        # Android
+   unzip -p "<artifact>" META-INF/MANIFEST.MF       # a JVM jar
    ```
 
    A build left on a feature or integration branch reports the **previous**
@@ -46,8 +46,8 @@ original, and wrong. Every stack trace it decodes is plausible.
    is unrecoverable, and it costs one command:
 
    ```bash
-   mkdir -p <somewhere durable>
-   cp <build dir>/<binary> <build dir>/<symbol map> <somewhere durable>/
+   mkdir -p "<somewhere durable>"
+   cp "<build dir>/<binary>" "<build dir>/<symbol map>" "<somewhere durable>/"
    ```
 
    Do it before the worktree is removed, before the branch is deleted, and
@@ -73,10 +73,10 @@ original, and wrong. Every stack trace it decodes is plausible.
    `uploaded` state both survive a truncated or swapped upload:
 
    ```bash
-   gh release upload <tag> <files...> --clobber
-   gh release download <tag> -D <tmp> --clobber
+   gh release upload "<tag>" "<files...>" --clobber
+   gh release download "<tag>" -D "<tmp>" --clobber
    # compare, do not eyeball
-   shasum -a 256 <tmp>/<file> <local>/<file> | awk '{print $1}' | uniq -c
+   shasum -a 256 "<tmp>/<file>" "<local>/<file>" | awk '{print $(1)}' | uniq -c
    ```
 
    A count of `2` on one line is the pass. Two lines is a mismatch, whatever the
@@ -87,16 +87,16 @@ original, and wrong. Every stack trace it decodes is plausible.
    written from memory silently deletes everything else on the page:
 
    ```bash
-   gh release view <tag> --json body --jq .body > body.md
+   gh release view "<tag>" --json body --jq .body > body.md
    lines=$(wc -l < body.md)          # capture BEFORE appending, or the check is circular
    cat >> body.md <<'EOF'
    ... the attachments section ...
    EOF
-   gh release edit <tag> --notes-file body.md
+   gh release edit "<tag>" --notes-file body.md
 
    # prove both halves: the original text survived, and the assets did
-   gh release view <tag> --json body --jq .body | head -n "$lines" | diff - <(head -n "$lines" body.md)
-   gh release view <tag> --json assets --jq '.assets[].name'
+   gh release view "<tag>" --json body --jq .body | head -n "$lines" | diff - <(head -n "$lines" body.md)
+   gh release view "<tag>" --json assets --jq '.assets[].name'
    ```
 
    The assets check is the one people skip. Editing notes does not drop them,
