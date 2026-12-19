@@ -34,11 +34,12 @@ command pass?", this one asks "would it have caught the bug?".
    output.
    - **Still green → suspect the check is inert.** Before concluding, rule out the
      innocent causes: a cached pass (next bullet), a task name, filter or file
-     pattern that never selected the check, and a mutated file the run does not
-     read: compare the reported test count for a test; for a lint or scan step,
-     compare the files-scanned count or echo the input list. Only when those hold
-     is the check inert. Stop there: that finding matters more than whatever you
-     were originally doing.
+     pattern that never selected the check, a mutated file the run does not
+     read (compare the reported test count for a test; for a lint or scan step,
+     the files-scanned count or the echoed input list), and a second guard
+     rejecting the same input, which the sharp edge on two mutations covers.
+     Only when those hold is the check inert. Stop there: that finding matters
+     more than whatever you were originally doing.
    - **Suspiciously fast → suspect caching.** A build tool reporting success in under
      a second usually skipped the work. Re-run with `--rerun-tasks` (Gradle),
      `--no-cache` (jest), a preceding `cargo clean` (cargo has no force flag) or
@@ -89,11 +90,11 @@ command pass?", this one asks "would it have caught the bug?".
   different work: an admin who cannot edit their own row under `USING` but whose
   `WITH CHECK` forgot to say so can still write one.
 - **A fixture that needs two mutations to go red proves neither line.** Two guards
-  that both reject the same input cover for each other: remove either and the check
+  cover for each other over an input they both reject: remove either and the check
   stays green, so it fails only with both gone, which says one of them is there and
-  not which. Mutate one at a time, and for each guard find an input the other guard
-  admits. Where no such input exists the guard is unproved, and reporting that beats
-  citing a check that passes without it.
+  not which. Naming a line takes an input the OTHER guard admits, so give the
+  fixture one per guard and mutate one at a time. Where a guard has no such input
+  it is unproved, and reporting that beats citing a check that passes without it.
 - **A run that read nothing reports perfectly.** Over an empty input set every
   assertion holds: 0 failures, all green, indistinguishable from a clean run.
   Assert on the INPUT count (files opened, rows read) before believing the result:

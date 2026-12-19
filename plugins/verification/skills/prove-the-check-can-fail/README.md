@@ -53,8 +53,9 @@ at once: a rule stated twice by design (a policy's `USING` and its `WITH CHECK`,
 a guard in both branches) survives a presence assertion when either half is
 deleted. Assert the count, then mutate each occurrence in turn: deleting ONE
 occurrence is the mutation that exposes it. The other trap runs the opposite
-way. Where two different guards both reject the same input, the fixture goes red
-only once both are gone, and it proves neither of them.
+way. Two guards cover for each other over an input they both reject, so a fixture
+carrying only such inputs goes red once both are gone and proves neither of them.
+The cure is one input per guard that the other guard admits.
 
 ## Why it is shaped like this
 
