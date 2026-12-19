@@ -46,8 +46,11 @@ original, and wrong. Every stack trace it decodes is plausible.
    is unrecoverable, and it costs one command:
 
    ```bash
-   mkdir -p "<somewhere durable>"
-   cp "<build dir>/<binary>" "<build dir>/<symbol map>" "<somewhere durable>/"
+   mkdir -p "<somewhere durable>" &&
+     cp "<build dir>/<binary>" "<build dir>/<symbol map>" "<somewhere durable>/" &&
+     cmp "<build dir>/<binary>" "<somewhere durable>/<binary>" &&
+     cmp "<build dir>/<symbol map>" "<somewhere durable>/<symbol map>" &&
+     echo "both copied" || echo "STOP: a copy is missing or differs; remove nothing yet"
    ```
 
    Do it before the worktree is removed, before the branch is deleted, and
@@ -66,17 +69,19 @@ original, and wrong. Every stack trace it decodes is plausible.
      dangerous one, because it cannot be shown to correspond to the binary
      already in users' hands.
 
-   Where the original is gone, the authoritative map is whatever the
-   distribution channel kept, not your rebuild. Say that on the page.
+   Where the original is gone, check whether the distribution channel kept the
+   map. If it did, name where on the page. If it did not, say on the page that
+   no authoritative map exists, and attach no rebuild as the map.
 
 4. **Upload, then prove the round trip by hash.** A byte count and an
    `uploaded` state both survive a truncated or swapped upload:
 
    ```bash
-   gh release upload "<tag>" "<files...>" --clobber
+   gh release upload "<tag>" "<binary>" "<symbol map>" --clobber
    gh release download "<tag>" -D "<tmp>" --clobber
    # compare, do not eyeball
-   shasum -a 256 "<tmp>/<file>" "<local>/<file>" | awk '{print $(1)}' | uniq -c
+   sha256() { if command -v sha256sum >/dev/null; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }
+   sha256 "<tmp>/<file>" "<local>/<file>" | awk '{print $(1)}' | uniq -c
    ```
 
    A count of `2` on one line is the pass. Two lines is a mismatch, whatever the
@@ -87,15 +92,16 @@ original, and wrong. Every stack trace it decodes is plausible.
    written from memory silently deletes everything else on the page:
 
    ```bash
-   gh release view "<tag>" --json body --jq .body > body.md
-   lines=$(wc -l < body.md)          # capture BEFORE appending, or the check is circular
-   cat >> body.md <<'EOF'
+   body=$(mktemp)                    # never a fixed name: the redirect truncates it first
+   gh release view "<tag>" --json body --jq .body > "$body"
+   lines=$(wc -l < "$body")          # capture BEFORE appending, or the check is circular
+   cat >> "$body" <<'EOF'
    ... the attachments section ...
    EOF
-   gh release edit "<tag>" --notes-file body.md
+   gh release edit "<tag>" --notes-file "$body"
 
    # prove both halves: the original text survived, and the assets did
-   gh release view "<tag>" --json body --jq .body | head -n "$lines" | diff - <(head -n "$lines" body.md)
+   gh release view "<tag>" --json body --jq .body | head -n "$lines" | diff - <(head -n "$lines" "$body")
    gh release view "<tag>" --json assets --jq '.assets[].name'
    ```
 
@@ -132,8 +138,11 @@ original, and wrong. Every stack trace it decodes is plausible.
 - **A rebuilt symbol map would be presented as the shipped one.** Label it, or
   do not attach it. An unlabelled reproduction is worse than an absent file,
   because the absent file sends the reader to the authoritative source.
+- **A copy out of the build tree failed or differs from its source.** Remove
+  nothing until both durable copies compare equal.
 - **The artifacts cannot be located and the tree that built them is gone.** Say
-  the artifacts are unavailable and name where the authoritative copy lives.
+  the artifacts are unavailable, and name where the authoritative copy lives,
+  or say that none was kept.
   Rebuilding and attaching silently is the failure above.
 - **The binary embeds a credential**, a signing key or an internal endpoint.
   That is a publication decision, not an upload, and it belongs to whoever owns
