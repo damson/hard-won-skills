@@ -88,6 +88,12 @@ command pass?", this one asks "would it have caught the bug?".
   Assert the COUNT, then mutate each occurrence in turn. The halves usually do
   different work: an admin who cannot edit their own row under `USING` but whose
   `WITH CHECK` forgot to say so can still write one.
+- **A fixture that needs two mutations to go red proves neither line.** Two guards
+  that both reject the same input cover for each other: remove either and the check
+  stays green, so it fails only with both gone, which says one of them is there and
+  not which. Mutate one at a time, and for each guard find an input the other guard
+  admits. Where no such input exists the guard is unproved, and reporting that beats
+  citing a check that passes without it.
 - **A run that read nothing reports perfectly.** Over an empty input set every
   assertion holds: 0 failures, all green, indistinguishable from a clean run.
   Assert on the INPUT count (files opened, rows read) before believing the result:

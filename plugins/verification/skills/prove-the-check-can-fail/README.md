@@ -48,11 +48,13 @@ guarding anything?
 5. **Report both halves**: "fails when broken, passes when fixed", failure
    message quoted.
 
-The worked defect above is also the skill's subtlest trap: a rule stated twice
-by design (a policy's `USING` and its `WITH CHECK`, a guard in both branches)
-survives a presence assertion when either half is deleted. Assert the count,
-then mutate each occurrence in turn: deleting ONE occurrence is the mutation
-that exposes it.
+The worked defect above carries one of the two traps about how much to mutate
+at once: a rule stated twice by design (a policy's `USING` and its `WITH CHECK`,
+a guard in both branches) survives a presence assertion when either half is
+deleted. Assert the count, then mutate each occurrence in turn: deleting ONE
+occurrence is the mutation that exposes it. The other trap runs the opposite
+way. Where two different guards both reject the same input, the fixture goes red
+only once both are gone, and it proves neither of them.
 
 ## Why it is shaped like this
 
