@@ -94,8 +94,10 @@ command pass?", this one asks "would it have caught the bug?".
   such inputs stays green through either single mutation and fails with both gone,
   which says one of them is there and not which. Naming a line takes an input every
   OTHER guard admits, so give the fixture one per guard and mutate one at a time.
-  Where a guard has no such input it is unproved, and reporting that beats citing a
-  check that passes without it.
+  Land those inputs before the mutation round rather than during it: they are a
+  permanent addition, and a restore from a backup taken before they existed drops
+  them between one mutation and the next. Where a guard has no such input it is
+  unproved, and reporting that beats citing a check that passes without it.
 - **A run that read nothing reports perfectly.** Over an empty input set every
   assertion holds: 0 failures, all green, indistinguishable from a clean run.
   Assert on the INPUT count (files opened, rows read) before believing the result:
