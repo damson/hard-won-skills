@@ -52,10 +52,11 @@ The worked defect above carries one of the two traps about how much to mutate
 at once: a rule stated twice by design (a policy's `USING` and its `WITH CHECK`,
 a guard in both branches) survives a presence assertion when either half is
 deleted. Assert the count, then mutate each occurrence in turn: deleting ONE
-occurrence is the mutation that exposes it. The other trap runs the opposite
-way. Two guards cover for each other over an input they both reject, so a fixture
-carrying only such inputs goes red once both are gone and proves neither of them.
-The cure is one input per guard that the other guard admits.
+occurrence is the mutation that exposes it. The second trap wears the same
+symptom for a different reason: two different guards overlap on everything the
+fixture feeds them, so the check survives either single mutation and goes red
+only once both are gone. There the cure is in the fixture rather than in the
+assertion, an input per guard that every other guard admits.
 
 ## Why it is shaped like this
 
